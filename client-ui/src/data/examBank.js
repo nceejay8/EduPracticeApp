@@ -41,6 +41,51 @@ export function questionTopicId(question) {
 export const questionBank = [
   // -------- PHYSICS --------
   {
+    id: 'phy-al-kinematics-001', subject: 'Physics', level: 'A-Level', topic: 'Kinematics',
+    difficulty: 'Medium', type: 'numeric', marks: 3,
+    prompt: 'A cyclist starts from rest and accelerates uniformly at $2\\ \\mathrm{m\\,s^{-2}}$ for $5\\ \\mathrm{s}$. What is the cyclist’s final speed in $\\mathrm{m\\,s^{-1}}$?',
+    answer: 10, tolerance: 0.1,
+    explanation: 'Using $v=u+at$, $v=0+(2)(5)=10\\ \\mathrm{m\\,s^{-1}}$.'
+  },
+  {
+    id: 'phy-al-kinematics-002', subject: 'Physics', level: 'A-Level', topic: 'Kinematics',
+    difficulty: 'Medium', type: 'numeric', marks: 3,
+    prompt: 'A car travelling at $20\\ \\mathrm{m\\,s^{-1}}$ stops uniformly over a distance of $50\\ \\mathrm{m}$. What is the magnitude of its acceleration in $\\mathrm{m\\,s^{-2}}$?',
+    answer: 4, tolerance: 0.1,
+    explanation: 'Using $v^2=u^2+2as$, $0=20^2+2a(50)$, so $a=-4\\ \\mathrm{m\\,s^{-2}}$ and the magnitude is $4\\ \\mathrm{m\\,s^{-2}}$.'
+  },
+  {
+    id: 'phy-al-kinematics-003', subject: 'Physics', level: 'A-Level', topic: 'Kinematics',
+    difficulty: 'Easy', type: 'mcq', marks: 2,
+    prompt: 'On a velocity-time graph, what does the gradient of the line represent?',
+    options: ['Displacement', 'Acceleration', 'Average speed', 'Distance only'],
+    answer: 'Acceleration',
+    explanation: 'The gradient of a velocity-time graph is $\u0394v/\u0394t$, which is acceleration.'
+  },
+  {
+    id: 'phy-al-kinematics-004', subject: 'Physics', level: 'A-Level', topic: 'Kinematics',
+    difficulty: 'Medium', type: 'mcq', marks: 2,
+    prompt: 'A ball is released from rest. Ignoring air resistance, which quantity increases uniformly while it falls?',
+    options: ['Velocity', 'Acceleration', 'Distance', 'Mass'],
+    answer: 'Velocity',
+    explanation: 'Free fall has approximately constant acceleration, so velocity increases uniformly with time.'
+  },
+  {
+    id: 'phy-al-kinematics-005', subject: 'Physics', level: 'A-Level', topic: 'Kinematics',
+    difficulty: 'Medium', type: 'numeric', marks: 3,
+    prompt: 'An object moves with constant acceleration. It has initial velocity $4\\ \\mathrm{m\\,s^{-1}}$, acceleration $3\\ \\mathrm{m\\,s^{-2}}$, and travels for $4\\ \\mathrm{s}$. What displacement does it cover in metres?',
+    answer: 40, tolerance: 0.1,
+    explanation: 'Using $s=ut+\u00bd at^2$, $s=(4)(4)+\u00bd(3)(4^2)=16+24=40\\ \\mathrm{m}$.'
+  },
+  {
+    id: 'phy-al-kinematics-006', subject: 'Physics', level: 'A-Level', topic: 'Kinematics',
+    difficulty: 'Hard', type: 'mcq', marks: 2,
+    prompt: 'Ignoring air resistance, how does the horizontal velocity of a projectile change during flight?',
+    options: ['It increases', 'It decreases', 'It remains constant', 'It becomes zero immediately'],
+    answer: 'It remains constant',
+    explanation: 'With no horizontal force and no air resistance, horizontal acceleration is zero, so horizontal velocity remains constant.'
+  },
+  {
     id: 'phy-al-001', subject: 'Physics', level: 'A-Level', topic: 'Classical Mechanics',
     difficulty: 'Hard', type: 'numeric', marks: 3,
     prompt: 'An object moves in a circle of radius 2 m at constant 4 m/s. What is the centripetal acceleration in m/s²?',
@@ -115,6 +160,14 @@ export const questionBank = [
 // These mix a real-world context block with a calculation prompt.
 // They are mixed into mock exams to test applied understanding.
 export const scenarioBank = [
+  {
+    id: 'sce-phy-al-kinematics-001', subject: 'Physics', level: 'A-Level', topic: 'Kinematics',
+    difficulty: 'Hard', type: 'numeric', marks: 4,
+    context: 'A van is travelling at 18 m/s along a straight road when the driver applies the brakes and decelerates uniformly.',
+    prompt: 'The van comes to rest in 4.5 s. What is the magnitude of its acceleration in m/s²?',
+    answer: 4, tolerance: 0.1,
+    explanation: 'Using v = u + at, 0 = 18 + a(4.5), so |a| = 18 / 4.5 = 4 m/s².'
+  },
   {
     id: 'sce-phy-al-001', subject: 'Physics', level: 'A-Level', topic: 'Energy & Power',
     difficulty: 'Hard', type: 'numeric', marks: 4,

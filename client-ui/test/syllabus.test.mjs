@@ -38,7 +38,7 @@ const check = (label, cond, extra = '') => {
 // The counts are the product spec for the page, so they are asserted rather than
 // discovered: a chapter silently dropped from syllabus.js would otherwise just
 // make the outline wrong.
-const EXPECTED = { physics: [6, 39, 112], mathematics: [8, 41, 107] };
+const EXPECTED = { physics: [6, 40, 118], mathematics: [8, 41, 107] };
 
 for (const sid of SUBJECT_IDS) {
   const s = SYLLABUS[sid];

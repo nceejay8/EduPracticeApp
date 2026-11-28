@@ -52,6 +52,20 @@ export const SYLLABUS = {
             ],
           },
           {
+            id: 'phy-mech-kinematics',
+            name: 'Kinematics',
+            difficulty: 'Intermediate',
+            aliases: ['Kinematics', 'Motion', 'Linear Motion', 'Straight-Line Motion'],
+            subtopics: [
+              { id: 'phy-mech-kinematics-quantities', name: 'Displacement, velocity and acceleration' },
+              { id: 'phy-mech-kinematics-vectors', name: 'Scalars, vectors and relative motion' },
+              { id: 'phy-mech-kinematics-graphs', name: 'Displacement-time and velocity-time graphs' },
+              { id: 'phy-mech-kinematics-equations', name: 'Constant-acceleration equations' },
+              { id: 'phy-mech-kinematics-freefall', name: 'Free fall and vertical motion' },
+              { id: 'phy-mech-kinematics-projectiles', name: 'Two-dimensional and projectile motion' },
+            ],
+          },
+          {
             id: 'phy-mech-energy',
             name: 'Work, Energy and Power',
             difficulty: 'Intermediate',

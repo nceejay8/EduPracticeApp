@@ -14,6 +14,7 @@ import { trackPracticeAttempt, trackTopicView } from '../utils/analyticsTracker'
 import { useAuth } from '../contexts/AuthContext';
 import { evaluatePracticeSolution } from '../services/practiceAiService';
 import { usePublishedScenarios } from '../hooks/usePublishedScenarios';
+import { buildTopicPracticeOutline } from '../data/topicPractice';
 
 const PRACTICE_DRAFT_KEY = 'eduPractice_practiceDraft';
 
@@ -121,7 +122,7 @@ export default function Practice() {
     return { subject, topic, level };
   }, []);
 
-  const [step, setStep] = useState(draft?.step || 'selectLevel'); // selectLevel | topics | workboard
+  const [step, setStep] = useState(draft?.step || 'selectLevel'); // selectLevel | topics | topicOverview | workboard
   const [selectedExamLevel, setSelectedExamLevel] = useState(deepLink?.level || draft?.selectedExamLevel || null);
   const [selectedSubject, setSelectedSubject] = useState(deepLink?.subject || draft?.selectedSubject || null);
   const [selectedTopicRef, setSelectedTopicRef] = useState(
@@ -141,7 +142,7 @@ export default function Practice() {
   useEffect(() => {
     if (!deepLink) return;
     if (deepLink.topic) {
-      setStep('workboard');
+      setStep('topicOverview');
       setSelectedSubject(deepLink.topic.subjectId);
       setSelectedTopicRef(deepLink.topic);
       setSelectedExamLevel(prev => prev || deepLink.level || 'a-level');
@@ -198,6 +199,14 @@ export default function Practice() {
     return getTopicCoverage(selectedTopicRef.subjectId, selectedTopicRef.topicId).total === 0;
   }, [selectedTopicRef, poolReady]);
 
+  const topicPracticeOutline = useMemo(() => {
+    if (!selectedTopicRef || !poolReady) return null;
+    return buildTopicPracticeOutline(
+      selectedTopicRef.subjectId,
+      selectedTopicRef.topicId
+    );
+  }, [selectedTopicRef, poolReady]);
+
   useEffect(() => {
     savePracticeDraft({
       step,
@@ -239,12 +248,33 @@ export default function Practice() {
     setFeedback(null);
     setError('');
     workboardStartedAt.current = Date.now();
-    setStep('workboard');
+    setStep('topicOverview');
     setSearchParams({
       level: selectedExamLevel || 'a-level',
       subject: selectedSubject,
       topic: topic.id,
     });
+  };
+
+  const handleStartTopicPractice = () => {
+    workboardStartedAt.current = Date.now();
+    setAiState('idle');
+    setSolutionText('');
+    setSelectedOption('');
+    setNumericAnswer('');
+    setFeedback(null);
+    setError('');
+    setStep('workboard');
+  };
+
+  const handleBackToTopicOverview = () => {
+    setStep('topicOverview');
+    setAiState('idle');
+    setSolutionText('');
+    setSelectedOption('');
+    setNumericAnswer('');
+    setFeedback(null);
+    setError('');
   };
 
   const handleBackToTopics = () => {
@@ -589,6 +619,109 @@ export default function Practice() {
             </div>
           </div>
         </div>
+      ) : step === 'topicOverview' ? (
+        // REUSABLE TOPIC PRACTICE LANDING
+        <div className="flex-1 overflow-y-auto w-full px-5 sm:px-8 md:px-10 py-8 sm:py-10 md:py-14">
+          <div className="max-w-5xl mx-auto">
+            <button
+              onClick={handleBackToTopics}
+              className="inline-flex items-center gap-2 text-slate-400 hover:text-[#f99c00] transition-colors mb-6 sm:mb-8 text-sm font-medium group"
+            >
+              <Icon icon="solar:alt-arrow-left-linear" width="18" className="group-hover:-translate-x-0.5 transition-transform shrink-0" />
+              <span>{t('practice.backToTopics')}</span>
+            </button>
+
+            {topicPracticeOutline ? (
+              <>
+                <div className="mb-8 sm:mb-10 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-5 items-end">
+                  <div>
+                    <p className="text-xs text-[#f99c00] font-bold mb-3 uppercase tracking-[0.18em]">
+                      {topicPracticeOutline.chapter.name} · {selectedExamLevel?.toUpperCase().replace('-', ' ')}
+                    </p>
+                    <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-3 leading-[1.1]">
+                      {topicPracticeOutline.topic.name}
+                    </h1>
+                    <p className="text-base sm:text-lg text-slate-400 max-w-2xl">
+                      Build understanding, apply the ideas, and review the methods that matter for exam questions.
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleStartTopicPractice}
+                    disabled={topicPracticeOutline.coverage.total === 0}
+                    className="w-full lg:w-auto inline-flex items-center justify-center gap-2 bg-[#f99c00] hover:bg-[#f88c00] text-[#0B1120] px-6 py-3.5 rounded-full text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px]"
+                  >
+                    <Icon icon="solar:play-bold" width="20" />
+                    <span>{topicPracticeOutline.coverage.total > 0 ? 'Start practice' : 'Coming soon'}</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+                  {[
+                    { label: 'MCQ / numeric', count: topicPracticeOutline.coverage.exam, icon: 'solar:calculator-bold' },
+                    { label: 'Scenarios', count: topicPracticeOutline.coverage.scenario, icon: 'solar:documents-bold' },
+                    { label: 'AI practice', count: topicPracticeOutline.coverage.practice, icon: 'solar:magic-stick-3-linear' },
+                    { label: 'Available items', count: topicPracticeOutline.coverage.total, icon: 'solar:layers-minimalistic-bold' },
+                  ].map((item) => (
+                    <div key={item.label} className="rounded-xl bg-[#111827] border border-white/10 p-4">
+                      <Icon icon={item.icon} width="18" className="text-[#f99c00] mb-3" />
+                      <p className="text-xl font-bold text-white">{item.count}</p>
+                      <p className="text-[11px] text-slate-500 uppercase tracking-wider mt-1">{item.label}</p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 mb-8">
+                  {topicPracticeOutline.sections.map((section) => (
+                    <section key={section.id} className="rounded-2xl border border-white/10 bg-[#111827] p-5 sm:p-6">
+                      <div className="flex items-start gap-3 mb-5">
+                        <div className="w-10 h-10 rounded-xl bg-[#f99c00]/10 text-[#f99c00] flex items-center justify-center shrink-0">
+                          <Icon icon={section.icon} width="19" />
+                        </div>
+                        <div>
+                          <h2 className="text-lg font-bold text-white">{section.title}</h2>
+                          <p className="text-xs text-slate-400 mt-1">{section.description}</p>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        {section.subtopics.map((subtopic) => (
+                          <button
+                            key={subtopic.id}
+                            type="button"
+                            onClick={topicPracticeOutline.coverage.total > 0 ? handleStartTopicPractice : undefined}
+                            disabled={topicPracticeOutline.coverage.total === 0}
+                            className="w-full text-left rounded-xl border border-white/5 bg-white/[0.025] px-4 py-3 flex items-center gap-3 text-slate-300 hover:border-[#f99c00]/30 hover:text-white transition-all disabled:opacity-45 disabled:cursor-not-allowed"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#f99c00] shrink-0" />
+                            <span className="text-sm flex-1">{subtopic.name}</span>
+                            {topicPracticeOutline.coverage.total > 0 && (
+                              <Icon icon="solar:alt-arrow-right-linear" width="15" className="text-slate-500" />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+
+                {topicPracticeOutline.topic.difficulty && (
+                  <div className="rounded-2xl border border-white/10 bg-white/[0.025] px-5 py-4 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Review</p>
+                      <p className="text-sm text-slate-300">Check your weak subtopics and explanations after each attempt.</p>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-white/10 px-3 py-1 text-xs font-semibold text-slate-300">
+                      {topicPracticeOutline.topic.difficulty}
+                    </span>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="rounded-2xl border border-white/10 bg-[#111827] p-8 text-center text-slate-400">
+                This topic could not be found.
+              </div>
+            )}
+          </div>
+        </div>
       ) : (
         // WORKBOARD SCREEN
         !currentScenario ? (
@@ -607,7 +740,7 @@ export default function Practice() {
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <button
-                  onClick={handleBackToTopics}
+                  onClick={handleBackToTopicOverview}
                   className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border border-white/15 hover:border-white/25 text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition-all"
                 >
                   <Icon icon="solar:alt-arrow-left-linear" width="18" />
@@ -631,7 +764,7 @@ export default function Practice() {
 
             {/* Back Button */}
             <button
-              onClick={handleBackToTopics}
+              onClick={handleBackToTopicOverview}
               className="inline-flex items-center gap-2 text-slate-400 hover:text-[#f99c00] transition-colors text-sm font-medium group"
             >
               <Icon icon="solar:alt-arrow-left-linear" width="18" className="group-hover:-translate-x-0.5 transition-transform shrink-0" />
