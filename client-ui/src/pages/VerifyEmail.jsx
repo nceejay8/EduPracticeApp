@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { CheckCircle2, CircleAlert, GraduationCapIcon } from 'lucide-react';
@@ -11,6 +11,11 @@ export default function VerifyEmail() {
   const [countdown, setCountdown] = useState(5);
   const [status, setStatus] = useState('confirming');
   const [confirmationError, setConfirmationError] = useState('');
+  // A token_hash is single-use. Verifying it establishes a session, which
+  // re-renders this component (and StrictMode double-invokes effects), so the
+  // effect would run again and verify an already-consumed token — turning a
+  // success into a "Verification Failed". Guard on the token itself.
+  const consumedTokenRef = useRef(null);
 
   // Consume the confirmation link token (sent by Supabase as ?token_hash=&type=)
   useEffect(() => {
@@ -23,6 +28,9 @@ export default function VerifyEmail() {
       }
       return;
     }
+
+    if (consumedTokenRef.current === tokenHash) return;
+    consumedTokenRef.current = tokenHash;
 
     const confirm = async () => {
       setStatus('confirming');

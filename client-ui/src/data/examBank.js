@@ -381,6 +381,14 @@ export function getAttempt(id) {
 // ---------- Analytics derived from real attempts ----------
 // Pure function — accepts an explicit attempts array (from localStorage OR Supabase).
 // Accepts an optional period in days (e.g., 7, 30, 90). null = all-time.
+
+// A missing or malformed `submittedAt` (legacy local rows, partial server rows)
+// must not throw: `new Date(undefined).toISOString()` raises RangeError and used
+// to take the whole app down through the analytics providers.
+function attemptDayKey(value) {
+  const t = new Date(value);
+  return Number.isFinite(t.getTime()) ? t.toISOString().slice(0, 10) : '';
+}
 export function computeAnalytics(allAttempts, { days = null } = {}) {
   const all = allAttempts;
   const now = Date.now();
@@ -435,8 +443,8 @@ export function computeAnalytics(allAttempts, { days = null } = {}) {
   }
   const weekIndex = Object.fromEntries(week.map((w, i) => [w.key, i]));
   all.forEach(a => {
-    const key = new Date(a.submittedAt).toISOString().slice(0, 10);
-    if (key in weekIndex) {
+    const key = attemptDayKey(a.submittedAt);
+    if (key && key in weekIndex) {
       const w = week[weekIndex[key]];
       w.questions += a.breakdown?.length || 0;
       w.correct   += a.breakdown?.filter(b => b.correct).length || 0;
@@ -445,7 +453,7 @@ export function computeAnalytics(allAttempts, { days = null } = {}) {
   });
 
   // Streak: distinct days with at least one attempt, ending today/yesterday
-  const dayKeys = new Set(all.map(a => new Date(a.submittedAt).toISOString().slice(0, 10)));
+  const dayKeys = new Set(all.map(a => attemptDayKey(a.submittedAt)).filter(Boolean));
   let streak = 0;
   const cursor = new Date(); cursor.setHours(0, 0, 0, 0);
   // Allow today OR yesterday to start the streak

@@ -35,6 +35,17 @@ export function mergeAttempts(remote = [], local = [], options = {}) {
 
   const byKey = new Map();
   const keyless = [];
+  // Only copy keys that actually carry a value. A server row omits local-only
+  // fields (e.g. a practice attempt's `subject`/`topicId` are undefined on the
+  // row), and a blind spread would overwrite the local value with undefined —
+  // silently moving a synced attempt out of per-topic progress.
+  const defined = (obj) => {
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) {
+      if (v !== undefined) out[k] = v;
+    }
+    return out;
+  };
   const put = (attempt) => {
     if (!attempt || typeof attempt !== 'object') return;
     const key = keyOf(attempt);
@@ -46,7 +57,7 @@ export function mergeAttempts(remote = [], local = [], options = {}) {
       return;
     }
     const existing = byKey.get(key);
-    byKey.set(key, existing ? { ...existing, ...attempt } : attempt);
+    byKey.set(key, existing ? { ...existing, ...defined(attempt) } : attempt);
   };
 
   local.forEach(put);

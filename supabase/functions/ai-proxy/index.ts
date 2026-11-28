@@ -149,6 +149,16 @@ function readText(data) {
   return data?.candidates?.[0]?.content?.parts?.map(p => p.text ?? '').join('') ?? '';
 }
 
+// Gemini types `systemInstruction` as a Content object, not a string. The client
+// services pass plain strings; Gemini rejects those with 400 INVALID_ARGUMENT.
+// Normalise here so there is one place to get this right, and accept an
+// already-shaped object (the generator sends one) unchanged.
+function toSystemInstruction(value) {
+  if (!value) return undefined;
+  if (typeof value === 'string') return { parts: [{ text: value }] };
+  return value;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
 
@@ -193,8 +203,12 @@ Deno.serve(async (req) => {
       body.model ?? GEN_MODEL,
       {
         contents: body.contents,
-        systemInstruction: body.systemInstruction,
+        systemInstruction: toSystemInstruction(body.systemInstruction),
         generationConfig: {
+          // Structured generation is a deterministic extraction task; thinking
+          // only burns the token budget (causing truncated JSON) and free-tier
+          // quota. A caller may still override this in body.generationConfig.
+          thinkingConfig: { thinkingBudget: 0 },
           ...body.generationConfig,
           // Structured output. Far more reliable than asking for JSON and
           // stripping code fences client-side, which is what the old
@@ -235,7 +249,7 @@ Deno.serve(async (req) => {
       CHAT_MODEL,
       {
         contents: body.contents,
-        systemInstruction: body.systemInstruction,
+        systemInstruction: toSystemInstruction(body.systemInstruction),
         generationConfig: {
           temperature: body.temperature ?? 0.2,
           maxOutputTokens: body.maxOutputTokens ?? 700,
@@ -259,7 +273,7 @@ Deno.serve(async (req) => {
       CHAT_MODEL,
       {
         contents: body.contents,
-        systemInstruction: body.systemInstruction,
+        systemInstruction: toSystemInstruction(body.systemInstruction),
         generationConfig: {
           temperature: body.temperature ?? 0.7,
           maxOutputTokens: body.maxOutputTokens ?? 1024,

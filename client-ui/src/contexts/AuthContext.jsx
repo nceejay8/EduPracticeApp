@@ -200,27 +200,32 @@ export function AuthProvider({ children }) {
   const signIn = async (email, password) => {
     if (!supabase) return { success: false, error: 'Auth not configured' };
     setError(null);
+
+    // Arm the wait *before* the request. Supabase can emit SIGNED_IN during
+    // signInWithPassword, so registering the resolver afterwards left the ref
+    // uncalled and every login waited out the full 2000 ms safety timeout.
+    let settleSessionWait;
+    const waitForSessionUpdate = new Promise(resolve => {
+      let settled = false;
+      settleSessionWait = () => {
+        if (settled) return;
+        settled = true;
+        sessionUpdatedRef.current = null;
+        resolve();
+      };
+      sessionUpdatedRef.current = settleSessionWait;
+      // Safety timeout to avoid hanging forever
+      setTimeout(settleSessionWait, 2000);
+    });
+
     const result = await authService.signInWithEmail(email, password);
     if (result.error) {
+      settleSessionWait();
       const errorMsg = authService.formatAuthError(result.error);
       setError(errorMsg);
       return { success: false, error: errorMsg };
     }
-    
-    // Create a promise that resolves when session is updated by listener
-    const waitForSessionUpdate = new Promise(resolve => {
-      sessionUpdatedRef.current = () => {
-        sessionUpdatedRef.current = null;
-        resolve();
-      };
-      // Safety timeout to avoid hanging forever
-      setTimeout(() => {
-        if (sessionUpdatedRef.current) {
-          sessionUpdatedRef.current();
-        }
-      }, 2000);
-    });
-    
+
     await waitForSessionUpdate;
     // Start the 7-day window at the moment of a real sign-in, not at page load,
     // so the policy measures the session rather than the tab. The SIGNED_IN event

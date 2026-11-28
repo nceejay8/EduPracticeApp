@@ -68,6 +68,14 @@ export default function ExamRunner() {
   const [showOverview, setShowOverview] = useState(false);
   const [showAbandonModal, setShowAbandonModal] = useState(false);
   const startedAtRef = useRef(Date.now());
+  // The timeout auto-submit fires from an interval that was created once with
+  // the first render's closure. Reading `answers`/`auth` directly there would
+  // score the empty mount-time object (every answer wrong) and could save the
+  // attempt unattributed. These refs always hold the latest value.
+  const answersRef = useRef(answers);
+  const authRef = useRef(auth);
+  useEffect(() => { answersRef.current = answers; }, [answers]);
+  useEffect(() => { authRef.current = auth; }, [auth]);
 
   // Restore draft if user refreshes mid-exam.
   useEffect(() => {
@@ -161,7 +169,8 @@ export default function ExamRunner() {
   const goNext = () => setCurrent(c => Math.min(exam.questions.length - 1, c + 1));
 
   function handleSubmit(auto = false) {
-    const result = scoreExam(exam.questions, answers);
+    const finalAnswers = answersRef.current;
+    const result = scoreExam(exam.questions, finalAnswers);
     const durationMin = Math.max(1, Math.round((Date.now() - startedAtRef.current) / 60000));
     const id = `att_${Date.now()}`;
     const attempt = {
@@ -173,13 +182,13 @@ export default function ExamRunner() {
       subject: config.subject || null,
       difficulty: config.difficulty || null,
       questions: exam.questions,
-      answers,
+      answers: finalAnswers,
       ...result,
       durationMin,
       autoSubmitted: auto,
       submittedAt: new Date().toISOString(),
     };
-    saveAttempt(attempt, auth.user?.id);
+    saveAttempt(attempt, authRef.current.user?.id);
     trackExamCompletion(exam.title, result.percentage, durationMin);
     clearExamDraft();
     navigate(`/exam/results/${id}`, { replace: true });
