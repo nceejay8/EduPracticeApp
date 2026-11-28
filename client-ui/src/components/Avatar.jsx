@@ -14,10 +14,10 @@ import adventurer from '@dicebear/styles/adventurer.json' with { type: 'json' };
  */
 const adventurerStyle = new Style(adventurer);
 
-export default function Avatar({ name = 'User', size = 40, className = '' }) {
+export default function Avatar({ name = 'User', seed, size = 40, className = '' }) {
   const src = useMemo(
-    () => new DiceBearAvatar(adventurerStyle, { seed: name || 'User', size }).toDataUri(),
-    [name, size]
+    () => new DiceBearAvatar(adventurerStyle, { seed: seed || name || 'User', size }).toDataUri(),
+    [name, seed, size]
   );
 
   return (

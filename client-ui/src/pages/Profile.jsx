@@ -18,6 +18,8 @@ export default function Profile() {
   const { t } = useLocalization();
   const { user, updateUser } = useUser();
   const [isEditing, setIsEditing] = useState(false);
+  const [avatarSaving, setAvatarSaving] = useState(false);
+  const [avatarError, setAvatarError] = useState('');
   const [activeTab, setActiveTab] = useState('personal');
   const [formData, setFormData] = useState({
     fullName: user.fullName,
@@ -187,6 +189,20 @@ export default function Profile() {
     }));
   };
 
+  const handleChangeAvatar = async () => {
+    setAvatarSaving(true);
+    setAvatarError('');
+    try {
+      const seed = `adventurer-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const saved = await updateUser({ avatar: seed });
+      if (!saved) setAvatarError('Could not save your avatar. Please try again.');
+    } catch (err) {
+      setAvatarError(err?.message || 'Could not save your avatar. Please try again.');
+    } finally {
+      setAvatarSaving(false);
+    }
+  };
+
   const handleSave = () => {
     updateUser(formData);
     setIsEditing(false);
@@ -261,9 +277,19 @@ export default function Profile() {
             {/* Avatar */}
             <div className="flex-shrink-0 relative">
               <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28">
-                <Avatar name={formData.fullName} size={112} className="w-full h-full" />
+                <Avatar name={formData.fullName} seed={user.avatar} size={112} className="w-full h-full" />
               </div>
               <div className="absolute bottom-1 sm:bottom-2 right-1 sm:right-2 w-3 sm:w-4 h-3 sm:h-4 bg-emerald-500 rounded-full border-2 border-[#0B1120]"></div>
+              <button
+                type="button"
+                onClick={handleChangeAvatar}
+                disabled={avatarSaving}
+                className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-[#f99c00] transition-colors disabled:opacity-50"
+              >
+                <Icon icon="solar:refresh-linear" width="14" className={avatarSaving ? 'animate-spin' : ''} />
+                {avatarSaving ? 'Saving…' : 'Change avatar'}
+              </button>
+              {avatarError && <p role="alert" className="mt-1 max-w-28 text-xs text-red-400">{avatarError}</p>}
             </div>
 
             {/* User Info */}

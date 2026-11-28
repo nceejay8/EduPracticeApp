@@ -162,7 +162,7 @@ export default function Layout() {
         {/* Bottom User Profile */}
         <div className="p-4 border-t border-white/5">
           <Link to="/profile" className="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 transition-all group">
-            <Avatar name={user.fullName} size={40} />
+            <Avatar name={user.fullName} seed={user.avatar} size={40} />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-white truncate">{user.fullName}</p>
               <p className="text-xs text-slate-500 truncate">{t('sidebar.freeplan')}</p>
@@ -329,7 +329,7 @@ export default function Layout() {
 
         <div className="p-4 border-t border-white/5 sticky bottom-0 bg-[#0B1120]/95 backdrop-blur">
           <Link to="/profile" onClick={() => setIsMobileSidebarOpen(false)} className="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 transition-all group">
-            <Avatar name={user.fullName} size={40} />
+            <Avatar name={user.fullName} seed={user.avatar} size={40} />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-white truncate">{user.fullName}</p>
               <p className="text-xs text-slate-500 truncate">{t('sidebar.freeplan')}</p>
