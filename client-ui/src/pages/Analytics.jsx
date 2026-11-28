@@ -285,17 +285,17 @@ function MetricCard({ icon, tone, label, value, badge }) {
       ? 'text-rose-300 bg-rose-500/10'
       : 'text-slate-400 bg-white/5';
   return (
-    <div className={`bg-gradient-to-br from-[#111827] to-[#0D0F1B] border border-white/5 rounded-xl p-5 sm:p-6 ${c.border} transition-all group`}>
-      <div className="flex items-start justify-between mb-4">
-        <div className={`w-12 h-12 rounded-lg ${c.bg} flex items-center justify-center ${c.text} group-hover:scale-110 transition-transform`}>
+    <div className={`flex h-full min-w-0 flex-col bg-gradient-to-br from-[#111827] to-[#0D0F1B] border border-white/5 rounded-xl p-4 sm:p-5 xl:p-6 ${c.border} transition-all group`}>
+      <div className="mb-4 flex w-full min-w-0 items-center justify-between gap-2">
+        <div className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-lg ${c.bg} flex items-center justify-center ${c.text} group-hover:scale-110 transition-transform`}>
           <Icon icon={icon} width="24" style={{ strokeWidth: 1 }} />
         </div>
         {badge && (
-          <span className={`text-xs font-medium ${badgeClass} px-2.5 py-1 rounded-full`}>{badge.text}</span>
+          <span className={`shrink-0 whitespace-nowrap text-[11px] font-medium ${badgeClass} px-2 py-1 rounded-full`}>{badge.text}</span>
         )}
       </div>
-      <p className="text-xs sm:text-sm text-slate-400 mb-2">{label}</p>
-      <h3 className="text-2xl sm:text-3xl font-bold text-white">{value}</h3>
+      <p className="mb-2 min-h-8 text-xs leading-4 text-slate-400">{label}</p>
+      <h3 className="mt-auto text-2xl sm:text-3xl font-bold text-white">{value}</h3>
     </div>
   );
 }
