@@ -6,13 +6,9 @@ import { useAuth } from '../contexts/AuthContext';
 import * as authService from '../services/authService';
 
 const initialFormData = {
-  firstName: '',
-  lastName: '',
   email: '',
   password: '',
   confirmPassword: '',
-  schoolName: '',
-  examLevel: '',
 };
 
 export default function Signup() {
@@ -65,12 +61,7 @@ export default function Signup() {
 
     setLoading(true);
     try {
-      const result = await auth.signUp(formData.email, formData.password, {
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        schoolName: formData.schoolName,
-        examLevel: formData.examLevel,
-      });
+      const result = await auth.signUp(formData.email, formData.password);
 
       if (result.success && result.needsVerification) {
         setVerifying(true);
@@ -204,40 +195,6 @@ export default function Signup() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Names */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    First Name
-                  </label>
-                  <input
-                    type="text"
-                    name="firstName"
-                    placeholder="John"
-                    value={formData.firstName}
-                    onChange={handleInputChange}
-                    className="w-full bg-[#1a1f2e] border border-gray-700 p-3 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-amber-400 transition-colors text-sm"
-                    required
-                    disabled={loading}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Last Name
-                  </label>
-                  <input
-                    type="text"
-                    name="lastName"
-                    placeholder="Doe"
-                    value={formData.lastName}
-                    onChange={handleInputChange}
-                    className="w-full bg-[#1a1f2e] border border-gray-700 p-3 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-amber-400 transition-colors text-sm"
-                    required
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-
               {/* Email */}
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
@@ -337,40 +294,6 @@ export default function Signup() {
                   {formData.confirmPassword && formData.password === formData.confirmPassword && (
                     <CheckIcon className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-green-500" />
                   )}
-                </div>
-              </div>
-
-              {/* School Info (Optional) */}
-              <div className="grid grid-cols-2 gap-4 pt-2">
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    School (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    name="schoolName"
-                    placeholder="Your school"
-                    value={formData.schoolName}
-                    onChange={handleInputChange}
-                    className="w-full bg-[#1a1f2e] border border-gray-700 p-3 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-amber-400 transition-colors text-sm"
-                    disabled={loading}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Exam Level (Optional)
-                  </label>
-                  <select
-                    name="examLevel"
-                    value={formData.examLevel}
-                    onChange={handleInputChange}
-                    className="w-full bg-[#1a1f2e] border border-gray-700 p-3 rounded-lg text-white focus:outline-none focus:border-amber-400 transition-colors text-sm"
-                    disabled={loading}
-                  >
-                    <option value="">Select level</option>
-                    <option value="A-Level">A-Level</option>
-                    <option value="UACE">UACE</option>
-                  </select>
                 </div>
               </div>
 

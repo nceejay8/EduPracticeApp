@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import { Icon } from '@iconify/react';
@@ -150,6 +150,7 @@ function AuthLoader({ onDone }) {
  */
 const ProtectedRoute = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const auth = useAuth();
   const [showLoader, setShowLoader] = useState(!AUTH_DISABLED);
   const [minLoadTimeElapsed, setMinLoadTimeElapsed] = useState(AUTH_DISABLED);
@@ -190,7 +191,17 @@ const ProtectedRoute = () => {
     return <AuthLoader onDone={handleLoaderDone} />;
   }
 
-  return auth.isAuthenticated ? <Outlet /> : null;
+  if (!auth.isAuthenticated) return null;
+
+  const onboardingPending = auth.user?.user_metadata?.onboarding_pending === true;
+  if (onboardingPending && location.pathname !== '/onboarding') {
+    return <Navigate to="/onboarding" replace state={{ from: location }} />;
+  }
+  if (!onboardingPending && location.pathname === '/onboarding') {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <Outlet />;
 };
 
 export default ProtectedRoute;

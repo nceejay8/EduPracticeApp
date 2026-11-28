@@ -237,16 +237,29 @@ export function AuthProvider({ children }) {
     return { success: true, user: result.data.user };
   };
 
-  const signUp = async (email, password, userData) => {
+  const signUp = async (email, password) => {
     if (!supabase) return { success: false, error: 'Auth not configured' };
     setError(null);
-    const result = await authService.signUpWithEmail(email, password, userData);
+    const result = await authService.signUpWithEmail(email, password);
     if (result.error) {
       const errorMsg = authService.formatAuthError(result.error);
       setError(errorMsg);
       return { success: false, error: errorMsg, needsVerification: false };
     }
     return { success: true, user: result.data.user, needsVerification: result.data.needsEmailVerification };
+  };
+
+  const completeOnboarding = async (profile) => {
+    if (!supabase) return { success: false, error: 'Auth not configured' };
+    setError(null);
+    const result = await authService.completeOnboarding(profile);
+    if (result.error) {
+      const errorMsg = authService.formatAuthError(result.error);
+      setError(errorMsg);
+      return { success: false, error: errorMsg };
+    }
+    setUser(result.data.user);
+    return { success: true };
   };
 
   const verifyOtp = async (email, token, type = 'signup') => {
@@ -331,7 +344,7 @@ export function AuthProvider({ children }) {
     isOffline,
     sessionDays: SESSION_DAYS,
     sessionDeadline,
-    signIn, signUp, verifyOtp, confirmEmail,
+    signIn, signUp, verifyOtp, confirmEmail, completeOnboarding,
     resendVerificationEmail, requestPasswordReset,
     updatePassword, logOut, clearError, takeSignOutReason,
   };

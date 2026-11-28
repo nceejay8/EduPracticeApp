@@ -7,6 +7,9 @@ import { useAuth } from '../contexts/AuthContext';
 export default function VerifyEmail() {
   const navigate = useNavigate();
   const auth = useAuth();
+  const redirectPath = auth.user?.user_metadata?.onboarding_pending === true
+    ? '/onboarding'
+    : '/dashboard';
   const [searchParams] = useSearchParams();
   const [countdown, setCountdown] = useState(5);
   const [status, setStatus] = useState('confirming');
@@ -46,14 +49,14 @@ export default function VerifyEmail() {
     confirm();
   }, [searchParams, auth]);
 
-  // Once verified/authenticated, count down to the dashboard
+  // Once verified/authenticated, continue to onboarding or the dashboard.
   useEffect(() => {
     if ((status === 'verified' && auth.isAuthenticated) || (status === 'no_op' && auth.isAuthenticated)) {
       const interval = setInterval(() => {
         setCountdown((prev) => {
           if (prev <= 1) {
             clearInterval(interval);
-            navigate('/dashboard', { replace: true });
+            navigate(redirectPath, { replace: true });
             return 0;
           }
           return prev - 1;
@@ -62,7 +65,7 @@ export default function VerifyEmail() {
 
       return () => clearInterval(interval);
     }
-  }, [status, auth.isAuthenticated, navigate]);
+  }, [status, auth.isAuthenticated, navigate, redirectPath]);
 
   if (auth.isLoading || status === 'confirming') {
     return (
@@ -95,14 +98,16 @@ export default function VerifyEmail() {
             <CheckCircle2 className="w-12 h-12 text-green-400 mx-auto" />
             <h1 className="text-2xl font-bold text-white">Email Verified!</h1>
             <p className="text-gray-400 text-sm">
-              Your account is all set. Redirecting to dashboard in {countdown}s...
+              {redirectPath === '/onboarding'
+                ? `Your email is confirmed. Let's finish setting up your profile in ${countdown}s...`
+                : `Your account is all set. Redirecting to dashboard in ${countdown}s...`}
             </p>
             <button
               type="button"
-              onClick={() => navigate('/dashboard', { replace: true })}
+              onClick={() => navigate(redirectPath, { replace: true })}
               className="w-full py-3 bg-amber-500 text-gray-900 rounded-lg font-semibold hover:bg-amber-400 transition-colors mt-4"
             >
-              Go to dashboard now
+              {redirectPath === '/onboarding' ? 'Finish profile setup now' : 'Go to dashboard now'}
             </button>
           </div>
         ) : status === 'error' ? (

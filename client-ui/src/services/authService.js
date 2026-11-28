@@ -100,17 +100,14 @@ export const signInWithEmail = async (email, password) => {
  * Sign up with email, password, and user metadata.
  * Requires subsequent email verification before the account is active.
  */
-export const signUpWithEmail = async (email, password, userData = {}) => {
+export const signUpWithEmail = async (email, password) => {
   try {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: {
-          first_name: userData.firstName || '',
-          last_name: userData.lastName || '',
-          school_name: userData.schoolName || '',
-          exam_level: userData.examLevel || '',
+          onboarding_pending: true,
           created_at: new Date().toISOString(),
         },
         emailRedirectTo: `${window.location.origin}/verify-email`,
@@ -127,6 +124,22 @@ export const signUpWithEmail = async (email, password, userData = {}) => {
         needsEmailVerification: !data.session,
       },
     };
+  } catch (err) {
+    return { error: err, data: null };
+  }
+};
+
+export const completeOnboarding = async (profile = {}) => {
+  try {
+    const { data, error } = await supabase.auth.updateUser({
+      data: {
+        ...profile,
+        onboarding_pending: false,
+      },
+    });
+
+    if (error) return { error, data: null };
+    return { error: null, data: { user: data.user } };
   } catch (err) {
     return { error: err, data: null };
   }

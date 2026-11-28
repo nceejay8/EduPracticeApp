@@ -83,13 +83,13 @@ const fetchUserDataFromSupabase = async (authUser) => {
       firstName: profile?.first_name || authUser.user_metadata?.first_name || '',
       lastName: profile?.last_name || authUser.user_metadata?.last_name || '',
       fullName,
-      schoolName: profile?.school_name || '',
-      examLevel: profile?.exam_level || '',
+      schoolName: profile?.school_name || authUser.user_metadata?.school_name || '',
+      examLevel: profile?.exam_level || authUser.user_metadata?.exam_level || '',
       dailyGoal: profile?.daily_goal || 50,
       notifications: profile?.notifications !== false,
       twoFactor: profile?.two_factor || false,
       isVerified: authUser.email_confirmed_at !== null,
-      avatar: profile?.avatar_url || null,
+      avatar: profile?.avatar_url || authUser.user_metadata?.avatar_url || null,
       stats: {
         questionsAttempted: 0,
         averageAccuracy: 0,
@@ -198,6 +198,7 @@ export function UserProvider({ children }) {
             fullName,
             schoolName: auth.user.user_metadata?.school_name || '',
             examLevel: auth.user.user_metadata?.exam_level || '',
+            avatar: auth.user.user_metadata?.avatar_url || null,
             isVerified: auth.user.email_confirmed_at !== null
           });
         }

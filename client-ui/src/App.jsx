@@ -21,6 +21,7 @@ import NotFoundPage from './pages/NotFoundPage';
 // Public auth pages
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import Onboarding from './pages/Onboarding';
 import VerifyEmail from './pages/VerifyEmail';
 import ResetPassword from './pages/ResetPassword';
 
@@ -44,6 +45,7 @@ function App() {
                 {/* Protected Routes - All routes require authentication */}
                 {/* Unauthorized users are redirected to /login by ProtectedRoute */}
                 <Route element={<ProtectedRoute />}>
+                  <Route path="/onboarding" element={<Onboarding />} />
                   <Route element={<Layout />}>
                     <Route path="/" element={<DashboardUI />} />
                     <Route path="/dashboard" element={<DashboardUI />} />
