@@ -275,21 +275,20 @@ export default function Profile() {
         <div className="bg-gradient-to-br from-[#111827] to-[#0D0F1B] border border-white/5 rounded-lg md:rounded-2xl p-4 sm:p-6 md:p-8 mb-6 md:mb-8 hover:border-white/10 transition-all">
           <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 md:gap-8">
             {/* Avatar */}
-            <div className="flex-shrink-0 relative">
+            <div className="flex flex-shrink-0 flex-col items-center">
               <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28">
                 <Avatar name={formData.fullName} seed={user.avatar} size={112} className="w-full h-full" />
               </div>
-              <div className="absolute bottom-1 sm:bottom-2 right-1 sm:right-2 w-3 sm:w-4 h-3 sm:h-4 bg-emerald-500 rounded-full border-2 border-[#0B1120]"></div>
               <button
                 type="button"
                 onClick={handleChangeAvatar}
                 disabled={avatarSaving}
-                className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-[#f99c00] transition-colors disabled:opacity-50"
+                className="mt-2 inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium text-slate-400 transition-colors hover:bg-white/5 hover:text-[#f99c00] disabled:opacity-50"
               >
                 <Icon icon="solar:refresh-linear" width="14" className={avatarSaving ? 'animate-spin' : ''} />
                 {avatarSaving ? 'Saving…' : 'Change avatar'}
               </button>
-              {avatarError && <p role="alert" className="mt-1 max-w-28 text-xs text-red-400">{avatarError}</p>}
+              {avatarError && <p role="alert" className="mt-1 max-w-28 text-center text-xs text-red-400">{avatarError}</p>}
             </div>
 
             {/* User Info */}
