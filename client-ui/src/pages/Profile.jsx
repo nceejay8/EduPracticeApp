@@ -261,7 +261,7 @@ export default function Profile() {
             {/* Avatar */}
             <div className="flex-shrink-0 relative">
               <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28">
-                <Avatar name={formData.fullName} size={112} className="!rounded-lg md:!rounded-2xl !border-2 !border-[#f99c00]/30 w-full h-full" />
+                <Avatar name={formData.fullName} size={112} className="w-full h-full" />
               </div>
               <div className="absolute bottom-1 sm:bottom-2 right-1 sm:right-2 w-3 sm:w-4 h-3 sm:h-4 bg-emerald-500 rounded-full border-2 border-[#0B1120]"></div>
             </div>
